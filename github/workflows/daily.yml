@@ -1,0 +1,22 @@
+name: daily-news
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 7 الصبح بتوقيت القاهرة شتاءً (8 صيفاً)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python main.py
+      - run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || git commit -m "daily news"
+          git push
